@@ -89,12 +89,12 @@ drop policy if exists cms_media_read on storage.objects;
 create policy cms_media_read on storage.objects for select to anon,authenticated using(bucket_id='site-media');
 drop policy if exists cms_media_upload on storage.objects;
 create policy cms_media_upload on storage.objects for insert to authenticated with check(
- bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners')
+ bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners','payments')
 );
 drop policy if exists cms_media_update on storage.objects;
 create policy cms_media_update on storage.objects for update to authenticated
 using(bucket_id='site-media' and (select private.is_admin()))
-with check(bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners'));
+with check(bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners','payments'));
 drop policy if exists cms_media_delete on storage.objects;
 create policy cms_media_delete on storage.objects for delete to authenticated using(bucket_id='site-media' and (select private.is_admin()));
 commit;
