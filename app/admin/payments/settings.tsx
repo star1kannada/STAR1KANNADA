@@ -4,6 +4,7 @@ import {Check,Landmark,LoaderCircle,QrCode,Save,Upload,DoorOpen} from 'lucide-re
 import {IMAGE_TYPES,MAX_IMAGE_SIZE,MEDIA_BUCKET} from '../../../lib/cms-types';
 import {DEFAULT_PAYMENT_SETTINGS,PAYMENT_COLUMNS,fetchSettingsRow,normalizeSettings,type EntryRepeat,type PaymentSettings} from '../../../lib/payment-settings';
 import {useAdmin} from '../auth';
+import {ENTRY_GATE_ACTIVE} from '../../../components/entry-gate';
 
 type Form=Omit<PaymentSettings,'entry_min_amount'>&{entry_min_amount:string};
 const toForm=(s:PaymentSettings):Form=>({...s,entry_min_amount:String(s.entry_min_amount)});
@@ -67,6 +68,7 @@ export default function PaymentSettingsPage(){
    </section>
    <section className="adm-panel pay-wide">
     <div className="adm-panel-head"><h3><DoorOpen size={17}/> “Donate to enter” popup</h3></div>
+    {!ENTRY_GATE_ACTIVE&&<div className="cms-feedback error" role="status">The popup is currently switched off in the website code, so visitors go straight into the site. These settings take effect once it is switched back on (<code>ENTRY_GATE_ACTIVE</code> in components/entry-gate.tsx).</div>}
     <div className="cms-form-grid">
      <label className="cms-checkbox"><input type="checkbox" checked={form.entry_gate_enabled} onChange={e=>set('entry_gate_enabled',e.target.checked)}/>Show the popup when visitors open the website</label>
      <label>Minimum amount to enter (₹)<input type="number" min={1} max={100000} step={1} value={form.entry_min_amount} onChange={e=>set('entry_min_amount',e.target.value)}/></label>

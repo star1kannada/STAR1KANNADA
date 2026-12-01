@@ -11,6 +11,9 @@ const SESSION_KEY='star1-entry-session';  // sessionStorage: entered during this
 const PRESET_STEPS=[11,21,51,101,251,501];
 // Pages that stay open without the entry pass.
 const OPEN_PATHS=['/donate','/admin'];
+// Master switch. false = popup is hidden for everyone and the site opens directly
+// (the admin "Show the popup" setting is ignored). Set back to true to bring it back.
+export const ENTRY_GATE_ACTIVE=false;
 
 function hasPass(repeat:EntryRepeat){
  try{
@@ -39,7 +42,7 @@ export default function EntryGate(){
  const[leaving,setLeaving]=useState(false);
 
  const exempt=OPEN_PATHS.some(p=>pathname===p||pathname.startsWith(p+'/'));
- useEffect(()=>{if(exempt||!payReady||!pay.entry_gate_enabled){setOpen(false);return}setOpen(!hasPass(pay.entry_repeat))},[exempt,payReady,pay.entry_gate_enabled,pay.entry_repeat]);
+ useEffect(()=>{if(!ENTRY_GATE_ACTIVE||exempt||!payReady||!pay.entry_gate_enabled){setOpen(false);return}setOpen(!hasPass(pay.entry_repeat))},[exempt,payReady,pay.entry_gate_enabled,pay.entry_repeat]);
  useEffect(()=>{if(payReady&&Number(amount)<MIN)setAmount(String(MIN))},[payReady,MIN]);// eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{if(!open)return;const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prev}},[open]);
  if(!open)return null;

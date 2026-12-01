@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test:cms": "node tests/cms-validation.mjs && node tests/cms-policies.mjs",
     "admin:create": "node --env-file=.env.admin.local scripts/create-admin.mjs",
-    "test:admin": "node tests/change-admin-email.mjs",
+    "test:admin": "node tests/change-admin-email.mjs && node tests/reset-admin-password.mjs",
     "test:donations": "node tests/donation-policies.mjs && node tests/payment-settings-policies.mjs"
   },
   "dependencies": {
