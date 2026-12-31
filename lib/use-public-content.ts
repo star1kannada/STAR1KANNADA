@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {getSupabase,supabaseConfigured} from './supabase';
-import {CONTENT_KINDS,type ContentKind,type ContentRow} from './cms-types';
-type ContentState=Record<ContentKind,ContentRow[]>;
+import {CONTENT_KINDS,type SharedKind,type ContentRow} from './cms-types';
+type ContentState=Record<SharedKind,ContentRow[]>;
 const empty:ContentState={events:[],banners:[],gallery:[],partners:[]};
 export function usePublicContent(){
  const [content,setContent]=useState<ContentState>(empty);const[loading,setLoading]=useState(supabaseConfigured);const[error,setError]=useState(false);const[bannerError,setBannerError]=useState(false);

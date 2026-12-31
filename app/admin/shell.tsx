@@ -2,15 +2,16 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import {usePathname,useRouter} from 'next/navigation';
-import {ArrowUpRight,CalendarDays,Handshake,Images,LayoutDashboard,LoaderCircle,LogOut,Menu,PanelsTopLeft,ShieldAlert,ShieldCheck,Landmark,KeyRound,X} from 'lucide-react';
+import {ArrowUpRight,CalendarDays,Handshake,Images,LayoutDashboard,LoaderCircle,LogOut,Menu,PanelsTopLeft,ShieldAlert,ShieldCheck,Landmark,KeyRound,Newspaper,X} from 'lucide-react';
 import {AdminContext,useAdminAuth} from './auth';
 import './admin.css';
 
-export type AdminSection='dashboard'|'events'|'banners'|'gallery'|'partners'|'donations'|'payments'|'account';
+export type AdminSection='dashboard'|'events'|'banners'|'gallery'|'partners'|'news'|'donations'|'payments'|'account';
 const groups:{label:string;items:{key:AdminSection;label:string;href:string;Icon:typeof CalendarDays;eyebrow:string}[]}[]=[
  {label:'Overview',items:[{key:'dashboard',label:'Dashboard',href:'/admin/',Icon:LayoutDashboard,eyebrow:'STAR1 / OVERVIEW'}]},
  {label:'Website content',items:[
   {key:'banners',label:'Homepage banners',href:'/admin/banners/',eyebrow:'STAR1 / WEBSITE CONTENT',Icon:PanelsTopLeft},
+  {key:'news',label:'News',href:'/admin/news/',eyebrow:'STAR1 / WEBSITE CONTENT',Icon:Newspaper},
   {key:'events',label:'Upcoming events',href:'/admin/events/',eyebrow:'STAR1 / WEBSITE CONTENT',Icon:CalendarDays},
   {key:'gallery',label:'Gallery',href:'/admin/gallery/',eyebrow:'STAR1 / WEBSITE CONTENT',Icon:Images},
   {key:'partners',label:'Partners',href:'/admin/partners/',eyebrow:'STAR1 / WEBSITE CONTENT',Icon:Handshake},
@@ -48,7 +49,7 @@ export default function AdminShell({children}:{children:ReactNode}){
    <aside className={'adm-sidebar'+(menu?' open':'')}>
     <Link className="adm-brand" href="/admin/"><img src="/logo-web.png" alt=""/><span>STAR1 Kannada<small>Admin workspace</small></span></Link>
     <button className="adm-close" aria-label="Close menu" onClick={()=>setMenu(false)}><X size={20}/></button>
-    <nav aria-label="Admin sections">{groups.map(g=><div key={g.label} className="adm-group"><span>{g.label}</span>{g.items.map(({key,label,href,Icon})=><Link key={key} href={href} prefetch className={active===key?'active':''} aria-current={active===key?'page':undefined}><Icon size={18}/>{label}</Link>)}</div>)}</nav>
+    <nav aria-label="Admin sections">{groups.map(g=><div key={g.label} className="adm-group"><span>{g.label}</span>{g.items.map(({key,label,href,Icon})=><Link key={key} href={href} className={active===key?'active':''} aria-current={active===key?'page':undefined}><Icon size={18}/>{label}</Link>)}</div>)}</nav>
     <div className="adm-sidebar-foot">
      <a className="adm-site-link" href="/" target="_blank" rel="noopener noreferrer">View website<ArrowUpRight size={15}/></a>
      <div className="adm-user"><span className="adm-avatar">{(user.email||'A')[0].toUpperCase()}</span><div><b>Administrator</b><small title={user.email}>{user.email}</small></div><button aria-label="Sign out" title="Sign out" disabled={leaving} onClick={()=>void logout()}><LogOut size={17}/></button></div>

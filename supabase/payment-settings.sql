@@ -59,13 +59,13 @@ create policy payment_settings_admin_update on public.payment_settings
 drop policy if exists cms_media_upload on storage.objects;
 create policy cms_media_upload on storage.objects for insert to authenticated with check (
   bucket_id = 'site-media' and (select private.is_admin())
-  and (storage.foldername(name))[1] in ('events','banners','gallery','partners','payments')
+  and (storage.foldername(name))[1] in ('events','banners','gallery','partners','news','payments')
 );
 drop policy if exists cms_media_update on storage.objects;
 create policy cms_media_update on storage.objects for update to authenticated
   using (bucket_id = 'site-media' and (select private.is_admin()))
   with check (bucket_id = 'site-media' and (select private.is_admin())
-    and (storage.foldername(name))[1] in ('events','banners','gallery','partners','payments'));
+    and (storage.foldername(name))[1] in ('events','banners','gallery','partners','news','payments'));
 
 commit;
 

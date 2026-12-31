@@ -1,7 +1,8 @@
--- These are the ONLY four content tables used by the admin panel and homepage.
+-- These are the content tables used by the admin panel and homepage.
 select * from public.events where is_published and status='upcoming' order by sort_order,starts_at;
 select * from public.banners where is_published order by sort_order,id;
 select * from public.gallery where is_published order by sort_order,id;
+select * from public.news where is_published order by sort_order,published_at desc;
 select * from public.partners where is_published order by sort_order,id;
 -- Admin-only examples (authenticate as an admin or run in SQL Editor):
 -- select * from public.events order by sort_order;  -- includes drafts

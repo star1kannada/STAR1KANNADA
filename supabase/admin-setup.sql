@@ -1,4 +1,4 @@
--- Focused STAR1 CMS: ONLY upcoming events, banners, gallery and partners.
+-- Focused STAR1 CMS: upcoming events, banners, gallery, partners and news.
 -- Run in Supabase SQL Editor. Compatible with the earlier STAR1 schema.
 begin;
 create schema if not exists private;
@@ -56,10 +56,22 @@ alter table public.partners add column if not exists subtitle_kn text not null d
 alter table public.partners add column if not exists logo_path text;
 alter table public.partners alter column is_sample set default false;
 
+create table if not exists public.news (
+ id uuid primary key default gen_random_uuid(), slug text not null unique,
+ title_en text not null default '', title_kn text not null default '',
+ summary_en text not null default '', summary_kn text not null default '',
+ body_en text not null default '', body_kn text not null default '',
+ category_label_en text not null default '', category_label_kn text not null default '',
+ image_url text not null, image_path text, published_at timestamptz not null default now(),
+ sort_order integer not null default 0, is_published boolean not null default false,
+ created_at timestamptz not null default now(),
+ check(title_en<>'' or title_kn<>'')
+);
+
 -- Admin-only record writes are enforced here, independently of the UI.
 -- Links and image URLs are additionally checked before rendering.
 do $$ declare tbl text; begin
- foreach tbl in array array['events','banners','gallery','partners'] loop
+ foreach tbl in array array['events','banners','gallery','partners','news'] loop
   execute format('alter table public.%I enable row level security',tbl);
   execute format('revoke all on table public.%I from anon,authenticated',tbl);
   execute format('grant select on table public.%I to anon,authenticated',tbl);
@@ -83,12 +95,12 @@ drop policy if exists cms_media_read on storage.objects;
 create policy cms_media_read on storage.objects for select to anon,authenticated using(bucket_id='site-media');
 drop policy if exists cms_media_upload on storage.objects;
 create policy cms_media_upload on storage.objects for insert to authenticated with check(
- bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners','payments')
+ bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners','news','payments')
 );
 drop policy if exists cms_media_update on storage.objects;
 create policy cms_media_update on storage.objects for update to authenticated
 using(bucket_id='site-media' and (select private.is_admin()))
-with check(bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners','payments'));
+with check(bucket_id='site-media' and (select private.is_admin()) and (storage.foldername(name))[1] in ('events','banners','gallery','partners','news','payments'));
 drop policy if exists cms_media_delete on storage.objects;
 create policy cms_media_delete on storage.objects for delete to authenticated using(bucket_id='site-media' and (select private.is_admin()));
 commit;

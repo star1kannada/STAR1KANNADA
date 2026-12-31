@@ -33,6 +33,7 @@ export const hemaRoles=[
 /** Main menu used by every page header (home and inner pages). */
 export const navLinks=[
 ['/','Home','ಮುಖಪುಟ'],
+['/news/','News','ಸುದ್ದಿ'],
 ['/events/','Upcoming events','ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು'],
 ['/gallery/','Gallery','ಚಿತ್ರಸಂಪುಟ'],
 ['/partners/','Partners','ಸಹಭಾಗಿಗಳು'],

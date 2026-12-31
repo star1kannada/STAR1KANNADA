@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowRight,CalendarDays,Clock,Handshake,Images,IndianRupee,PanelsTopLeft,Plus,RefreshCw,ShieldCheck} from 'lucide-react';
+import {ArrowRight,CalendarDays,Clock,Handshake,Images,IndianRupee,Newspaper,PanelsTopLeft,Plus,RefreshCw,ShieldCheck} from 'lucide-react';
 import type {ContentKind,ContentRow} from '../../lib/cms-types';
 import {titleOf} from '../../lib/cms-types';
 import type {DonationSubmission} from '../../lib/donations';
@@ -9,6 +9,7 @@ import {useAdmin} from './auth';
 
 const kinds:{kind:ContentKind;label:string;Icon:typeof CalendarDays;add:string}[]=[
  {kind:'banners',label:'Homepage banners',Icon:PanelsTopLeft,add:'Add banner'},
+ {kind:'news',label:'News',Icon:Newspaper,add:'Add news'},
  {kind:'events',label:'Upcoming events',Icon:CalendarDays,add:'Add event'},
  {kind:'gallery',label:'Gallery photos',Icon:Images,add:'Add photo'},
  {kind:'partners',label:'Partners',Icon:Handshake,add:'Add partner'},
@@ -40,7 +41,7 @@ function Dashboard(){
    <article className="adm-kpi accent"><span className="adm-kpi-icon"><IndianRupee size={20}/></span><small>Verified donations</small><b>{d?'₹'+d.raised.toLocaleString('en-IN'):'—'}</b><p>{d?d.verified+' verified proofs':'Donation table not set up'}</p></article>
    <article className="adm-kpi"><span className="adm-kpi-icon"><Clock size={20}/></span><small>Awaiting review</small><b>{d?d.pending:'—'}</b><p>{d&&d.pending>0?<Link href="/admin/donations/">Review now<ArrowRight size={13}/></Link>:'All caught up'}</p></article>
    <article className="adm-kpi"><span className="adm-kpi-icon"><CalendarDays size={20}/></span><small>Upcoming events</small><b>{data?data.upcoming.length:'—'}</b><p>{data?.upcoming[0]?'Next: '+ist(data.upcoming[0].starts_at!,{day:'numeric',month:'short'}):'Nothing scheduled'}</p></article>
-   <article className="adm-kpi"><span className="adm-kpi-icon"><Images size={20}/></span><small>Published items</small><b>{data?Object.values(data.content).reduce((s,c)=>s+(c?.published||0),0):'—'}</b><p>Across banners, events, gallery & partners</p></article>
+   <article className="adm-kpi"><span className="adm-kpi-icon"><Images size={20}/></span><small>Published items</small><b>{data?Object.values(data.content).reduce((s,c)=>s+(c?.published||0),0):'—'}</b><p>Across banners, news, events, gallery & partners</p></article>
   </section>
 
   <section className="adm-panel"><div className="adm-panel-head"><h3>Website content</h3><span>Published vs drafts</span></div>

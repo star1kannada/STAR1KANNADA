@@ -18,14 +18,18 @@ async function test(legacy){
  grant select,insert,update,delete on storage.objects to anon,authenticated;`);
  if(legacy){await db.exec(await read('schema.sql'));await db.exec(await read('seed.sql'));}
  for(let i=0;i<2;i++){await db.exec(await read('admin-all-in-one.sql'));}
+ await db.exec(await read('add-news.sql'));await db.exec(await read('add-news.sql'));
  const row=await db.query("select public,file_size_limit,allowed_mime_types from storage.buckets where id='site-media'");
  assert.equal(row.rows[0].public,true);assert.equal(Number(row.rows[0].file_size_limit),5242880);assert(!row.rows[0].allowed_mime_types.includes('image/svg+xml'));
  await db.exec("insert into public.gallery(title_en,title_kn,image_url,is_published) values('Draft','Draft','/draft.jpg',false),('Public','Public','/public.jpg',true)");
+ await db.exec("insert into public.news(slug,title_kn,image_url,is_published) values('draft-news','Draft','/d.jpg',false),('live-news','Live','/l.jpg',true)");
  async function deny(sql){let denied=false;try{await db.exec(sql)}catch{denied=true}assert(denied,'Expected permission rejection: '+sql)}
  await db.exec('set role anon');
  assert.equal((await db.query('select * from public.gallery')).rows.length,1);
  assert.equal((await db.query('select * from public.banners')).rows.length,1);
  await deny("insert into public.gallery(title_en,title_kn,image_url) values('bad','bad','/bad.jpg')");
+ assert.deepEqual((await db.query('select slug from public.news')).rows,[{slug:'live-news'}]);
+ await deny("insert into public.news(slug,title_kn,image_url) values('bad','bad','/bad.jpg')");
  await deny("insert into storage.objects(bucket_id,name) values('site-media','gallery/bad.jpg')");
  await db.exec('reset role;set role authenticated');
  await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:'11111111-1111-4111-8111-111111111111',user_metadata:{role:'admin'},app_metadata:{}})]);
@@ -33,11 +37,19 @@ async function test(legacy){
  assert.equal((await db.query("update public.gallery set title_en='bad' returning id")).rows.length,0);
  await deny("insert into public.banners(slug,label_en,label_kn,line1_en,line1_kn,line2_en,line2_kn,image_url) values('bad','bad','bad','bad','bad','bad','bad','/bad.jpg')");
  await deny("insert into storage.objects(bucket_id,name) values('site-media','gallery/member.jpg')");
+ await deny("insert into storage.objects(bucket_id,name) values('site-media','news/member.jpg')");
+ assert.equal((await db.query("update public.news set title_en='bad' returning id")).rows.length,0);
  await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:'11111111-1111-4111-8111-111111111111',app_metadata:{role:'admin'}})]);
  assert.equal((await db.query('select * from public.gallery')).rows.length,2);
  await db.exec("insert into public.events(slug,title_en,title_kn,image_url) values('admin-event','Admin event','Admin event','/event.jpg')");
  assert.equal((await db.query("update public.events set is_published=true where slug='admin-event' returning id")).rows.length,1);
  await db.exec("insert into storage.objects(bucket_id,name) values('site-media','events/admin.jpg')");
+ await db.exec("insert into storage.objects(bucket_id,name) values('site-media','news/admin.jpg')");
+ assert.equal((await db.query('select * from public.news')).rows.length,2);
+ await db.exec("insert into public.news(slug,title_en,image_url) values('admin-news','Admin news','/n.jpg')");
+ await deny("insert into public.news(slug,image_url) values('no-headline','/n.jpg')");
+ assert.equal((await db.query("update public.news set is_published=true where slug='admin-news' returning id")).rows.length,1);
+ assert.equal((await db.query("delete from public.news where slug='admin-news' returning id")).rows.length,1);
  await deny("insert into storage.objects(bucket_id,name) values('other-bucket','gallery/bad.jpg')");
  await deny("insert into storage.objects(bucket_id,name) values('site-media','private/bad.jpg')");
  assert.equal((await db.query("delete from storage.objects where name='events/admin.jpg' returning id")).rows.length,1);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {safeLink,validImageUrl,toISTInput,fromISTInput,imageFields,IMAGE_TYPES} from '../lib/cms-types.ts';
+import {safeLink,validImageUrl,toISTInput,fromISTInput,imageFields,IMAGE_TYPES,newsSlug,titleOf} from '../lib/cms-types.ts';
 for(const url of ['javascript:alert(1)','data:text/html,anything','//evil.example/a','file:///tmp/a'])assert.equal(safeLink(url),'');
 assert.equal(safeLink('/events/'),'/events/');assert.equal(safeLink('/founders/#hema'),'/founders/#hema');assert.equal(safeLink('/events/',false),'');assert.equal(safeLink('/\\evil'),'');
 assert.equal(safeLink('#events'),'#events');assert.equal(safeLink('https://example.com/path'),'https://example.com/path');
@@ -7,4 +7,7 @@ assert.equal(validImageUrl('//evil.example/image.jpg'),false);assert.equal(valid
 assert.equal(validImageUrl('data:image/svg+xml,anything'),false);
 assert.equal(toISTInput('2026-11-03T12:30:00Z'),'2026-11-03T18:00');assert.equal(fromISTInput('2026-11-03T18:00'),'2026-11-03T12:30:00.000Z');
 assert.deepEqual(imageFields('partners'),{url:'logo_url',path:'logo_path'});assert(!IMAGE_TYPES.includes('image/svg+xml'));
+for(const title of ['Big News: Rain in Mysuru!','ಕನ್ನಡ ಸುದ್ದಿ','x'.repeat(300)])assert.match(newsSlug(title),/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+assert(newsSlug('Big News: Rain!').startsWith('big-news-rain-'));assert(newsSlug('ಕನ್ನಡ').startsWith('news-'));
+assert.equal(titleOf({title_en:'',title_kn:'ಸುದ್ದಿ'}),'ಸುದ್ದಿ');
 console.log('PASS: unsafe links/images rejected, public image paths allowed, IST/UTC round trip, image field mapping.');

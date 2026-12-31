@@ -249,3 +249,17 @@ main#home #events .auto-rail,main#home #gallery .auto-rail,main#home #partners .
  .eg-actions{grid-template-columns:1.4fr 1fr;padding:16px 34px 26px;background:none}
 }
 @media(prefers-reduced-motion:reduce){.eg,.eg.leaving{animation:none}}
+
+/* News: homepage row and story page. */
+main#home #news.section{padding:55px 0 0;overflow:hidden}
+main#home #news .auto-rail{margin-inline:16px}
+#news h2{font-size:clamp(30px,3.5vw,49px)}#news .rail-heading .eyebrow{font-size:9px}
+.news-article{max-width:820px;margin:0 auto}
+.public-site .news-article h1{color:#fff;font-family:var(--serif);font-size:clamp(30px,4.4vw,54px);font-weight:500;line-height:1.2;margin:16px 0;overflow-wrap:anywhere}
+.news-article-date{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
+.news-article>img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:18px;background:#160d11;margin:26px 0}
+.news-article-summary{font-size:19px;line-height:1.7;color:var(--gold-light);white-space:pre-line;overflow-wrap:anywhere;margin:0 0 22px}
+.news-article-body{font-size:16px;line-height:1.9;color:var(--on-dark);white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:640px){main#home #news.section{padding-top:38px}main#home #news .auto-rail{margin-inline:12px}.news-article-summary{font-size:17px}}
+/* Seven menu links in Kannada stay on one line on small laptops. */
+@media(min-width:1181px) and (max-width:1240px){.nav a{padding-inline:7px;font-size:13px}}

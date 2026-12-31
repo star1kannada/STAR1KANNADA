@@ -1,21 +1,24 @@
-# STAR1 content admin — four areas only
+# STAR1 content admin
 
-Login: `/admin/login/`. Separate pages: `/admin/events/`, `/admin/banners/`, `/admin/gallery/`, `/admin/partners/`. `/admin/` also opens the login entry. This setup manages **upcoming events, banners, gallery photos and partners**. The existing general-purpose schema/seed files are legacy; you do not need them for this panel.
+Login: `/admin/login/`. Separate pages: `/admin/events/`, `/admin/banners/`, `/admin/gallery/`, `/admin/partners/`, `/admin/news/`. `/admin/` also opens the login entry. This setup manages **upcoming events, banners, gallery photos, partners and news**. The existing general-purpose schema/seed files are legacy; you do not need them for this panel.
 
-## 1. Create the four tables and upload bucket
+## 1. Create the tables and upload bucket
 
-Run **`admin-all-in-one.sql`** in your Supabase SQL Editor. This single file includes the four-table schema, Storage bucket/policies, starter banners and commented admin-access instructions. `admin-setup.sql` is the schema-only alternative. It creates/extends:
+**Already set up earlier?** Run only **`add-news.sql`** to add the News section. Existing content is kept.
+
+Run **`admin-all-in-one.sql`** in your Supabase SQL Editor. This single file includes the content table schema, Storage bucket/policies, starter banners and commented admin-access instructions. `admin-setup.sql` is the schema-only alternative. It creates/extends:
 
 - `events`: bilingual event cards, IST schedule, status, image and publication/order controls.
 - `banners`: bilingual two-line homepage headlines, description/button, image and order.
 - `gallery`: bilingual captions/alt text and uploaded photos.
 - `partners`: bilingual company names/subtitles, logos, optional company website and order.
+- `news`: headline, summary, full story, category, date and photo in Kannada, English or both.
 
 It also creates the public `site-media` Storage bucket and admin-only write policies. This works on a new project or the earlier STAR1 schema. It does not remove other tables or existing content. If your project has unrelated tables or policies with these names, review them first. Remove any pre-existing broad write policies: PostgreSQL permissive policies combine with OR, so they could defeat admin-only access.
 
 The combined file initializes the current three homepage slides. With the schema-only alternative, optionally run `admin-starter-banners.sql` to initialize them. It uses existing bundled website images and never overwrites an existing banner slug. Other areas start empty so sample dates and companies do not become real content.
 
-`admin-queries.sql` contains SELECT examples for these four tables only.
+`admin-queries.sql` contains SELECT examples for these content tables only.
 
 ## 2. Fill in the env file
 
