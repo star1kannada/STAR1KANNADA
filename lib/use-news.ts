@@ -35,6 +35,9 @@ export function useNewsStory(slug:string|null){
 }
 
 /** Text in the chosen language, falling back to the other one when it was left blank. */
-export function newsText(row:ContentRow,key:'title'|'summary'|'body'|'category_label',kn:boolean){return (kn?row[`${key}_kn`]||row[`${key}_en`]:row[`${key}_en`]||row[`${key}_kn`])||''}
+export function newsText(row:ContentRow,key:'title'|'summary'|'body'|'category_label'|'author'|'author_bio'|'caption',kn:boolean){return (kn?row[`${key}_kn`]||row[`${key}_en`]:row[`${key}_en`]||row[`${key}_kn`])||''}
+/** Rough reading time at 180 words a minute. */
+export function newsMinutes(text:string){return Math.max(1,Math.round(text.split(/\s+/).filter(Boolean).length/180))}
 export function newsHref(row:ContentRow){return '/news/details/?story='+encodeURIComponent(row.slug||'')}
 export function newsDate(row:ContentRow,kn:boolean){return row.published_at?new Date(row.published_at).toLocaleDateString(kn?'kn-IN':'en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'}):''}
+export function newsDateTime(row:ContentRow,kn:boolean){return row.published_at?newsDate(row,kn)+', '+new Date(row.published_at).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).toUpperCase():''}

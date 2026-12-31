@@ -12,7 +12,7 @@ Run **`admin-all-in-one.sql`** in your Supabase SQL Editor. This single file inc
 - `banners`: bilingual two-line homepage headlines, description/button, image and order.
 - `gallery`: bilingual captions/alt text and uploaded photos.
 - `partners`: bilingual company names/subtitles, logos, optional company website and order.
-- `news`: headline, summary, full story, category, date and photo in Kannada, English or both.
+- `news`: headline, summary, full story, place/category, reporter, date, photo and caption in Kannada, English or both.
 
 It also creates the public `site-media` Storage bucket and admin-only write policies. This works on a new project or the earlier STAR1 schema. It does not remove other tables or existing content. If your project has unrelated tables or policies with these names, review them first. Remove any pre-existing broad write policies: PostgreSQL permissive policies combine with OR, so they could defeat admin-only access.
 

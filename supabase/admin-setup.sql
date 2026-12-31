@@ -67,6 +67,13 @@ create table if not exists public.news (
  created_at timestamptz not null default now(),
  check(title_en<>'' or title_kn<>'')
 );
+-- Story page details: reporter and photo caption. Adds them to an existing news table too.
+alter table public.news add column if not exists author_en text not null default '';
+alter table public.news add column if not exists author_kn text not null default '';
+alter table public.news add column if not exists author_bio_en text not null default '';
+alter table public.news add column if not exists author_bio_kn text not null default '';
+alter table public.news add column if not exists caption_en text not null default '';
+alter table public.news add column if not exists caption_kn text not null default '';
 
 -- Admin-only record writes are enforced here, independently of the UI.
 -- Links and image URLs are additionally checked before rendering.

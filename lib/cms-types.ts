@@ -10,6 +10,7 @@ export type ContentRow = {
   alt_en?: string; alt_kn?: string; image_url?: string; image_path?: string | null;
   logo_url?: string; logo_path?: string | null; website_url?: string;
   published_at?: string | null; summary_en?: string; summary_kn?: string;
+  author_en?: string; author_kn?: string; author_bio_en?: string; author_bio_kn?: string; caption_en?: string; caption_kn?: string;
   sort_order: number; is_published: boolean; is_sample?: boolean;
 };
 /** Loaded together on every public page. News is loaded separately by lib/use-news.ts. */

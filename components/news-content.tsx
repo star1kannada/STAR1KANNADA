@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowLeft,ArrowUpRight,CalendarDays,Newspaper} from 'lucide-react';
+import {ArrowUpRight,CalendarDays,MessageCircle,Newspaper} from 'lucide-react';
 import {validImageUrl,type ContentRow} from '../lib/cms-types';
-import {newsDate,newsHref,newsText,useNewsList,useNewsStory} from '../lib/use-news';
+import {newsDate,newsDateTime,newsHref,newsMinutes,newsText,useNewsList,useNewsStory} from '../lib/use-news';
 import {useSiteLanguage} from '../lib/use-site-language';
 import NewsShare from './news-share';
 import PublicShell,{PageIntro} from './public-shell';
@@ -22,14 +22,32 @@ export default function NewsContent(){
   </section></PublicShell>;
 }
 
+/** Each line is a paragraph; a line starting with # or ## is a sub-heading. */
+function StoryBody({text}:{text:string}){return <div className="news-article-body">{text.split('\n').map(line=>line.trim()).filter(Boolean).map((line,i)=>/^#+\s*\S/.test(line)?<h2 key={i}>{line.replace(/^#+\s*/,'')}</h2>:<p key={i}>{line}</p>)}</div>}
+
 export function NewsArticle(){
  const{kn,setKn,t}=useSiteLanguage();const[slug,setSlug]=useState<string|null>(null);
  useEffect(()=>{setSlug(new URLSearchParams(window.location.search).get('story')||'')},[]);
- const{story,loading,error}=useNewsStory(slug);const latest=useNewsList(4);const more=latest.rows.filter(row=>row.id!==story?.id).slice(0,3);
- const summary=story?newsText(story,'summary',kn):'';
- return <PublicShell kn={kn} setKn={setKn} active="/news/"><section className="public-event-detail"><a className="text-back" href="/news/"><ArrowLeft size={16}/>{t('All news','ಎಲ್ಲ ಸುದ್ದಿಗಳು')}</a>
-  {loading?<p role="status">{t('Loading story…','ಸುದ್ದಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ…')}</p>:story?<article className="news-article"><div className="eyebrow">{newsText(story,'category_label',kn)||t('News','ಸುದ್ದಿ')}</div><h1>{newsText(story,'title',kn)}</h1><p className="news-article-date"><CalendarDays size={16}/>{newsDate(story,kn)}</p><NewsShare story={story} kn={kn}/><img src={photo(story)} alt=""/>{summary&&<p className="news-article-summary">{summary}</p>}<div className="news-article-body">{newsText(story,'body',kn)}</div></article>
-  :<div className="public-empty"><h1>{error?t('Story could not be loaded','ಸುದ್ದಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ'):t('Story unavailable','ಸುದ್ದಿ ಲಭ್ಯವಿಲ್ಲ')}</h1><p>{error?t('Please refresh and try again.','ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'):t('This story may have been removed or its link has changed.','ಈ ಸುದ್ದಿಯನ್ನು ತೆಗೆದುಹಾಕಿರಬಹುದು ಅಥವಾ ಲಿಂಕ್ ಬದಲಾಗಿರಬಹುದು.')}</p></div>}
-  {!!more.length&&<div className="related-events"><div className="section-heading"><h2>{t('More','ಇನ್ನಷ್ಟು')} <em>{t('news.','ಸುದ್ದಿ.')}</em></h2><a className="rail-view-all" href="/news/">{t('View all news','ಎಲ್ಲ ಸುದ್ದಿಗಳನ್ನು ನೋಡಿ')}<ArrowUpRight size={16}/></a></div><div className="public-events-grid">{more.map(row=><NewsCard key={row.id} row={row} kn={kn}/>)}</div></div>}
- </section></PublicShell>;
+ const{story,loading,error}=useNewsStory(slug);const latest=useNewsList(12);
+ const text=(key:Parameters<typeof newsText>[1])=>story?newsText(story,key,kn):'';
+ const category=text('category_label'),summary=text('summary'),caption=text('caption'),bio=text('author_bio'),body=text('body');
+ const author=text('author')||t('STAR1 Kannada','ಸ್ಟಾರ್1 ಕನ್ನಡ');const initial=<span className="news-avatar" aria-hidden="true">{Array.from(author)[0].toUpperCase()}</span>;
+ // Stories from the same place or category come first, then the newest ones.
+ const others=latest.rows.filter(row=>row.id!==story?.id);const same=others.filter(row=>category&&newsText(row,'category_label',kn)===category);
+ const more=[...same,...others.filter(row=>!same.includes(row))].slice(0,3);const minutes=newsMinutes(body);
+ return <PublicShell kn={kn} setKn={setKn} active="/news/"><section className="news-page"><div className="news-card">
+  {loading?<p role="status">{t('Loading story…','ಸುದ್ದಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ…')}</p>:story?<article className="news-article">
+   <nav className="news-crumbs" aria-label={t('Breadcrumb','ಪುಟದ ಹಾದಿ')}><a href="/">{t('Home','ಮುಖಪುಟ')}</a> › <a href="/news/">{t('News','ಸುದ್ದಿ')}</a>{category&&<> › <span>{category}</span></>}</nav>
+   {category&&<div className="news-place">{category}</div>}
+   <h1>{text('title')}</h1>{summary&&<p className="news-article-summary">{summary}</p>}
+   <div className="news-byline">{initial}<div><b>{author}</b><small>{t('Published: ','ಪ್ರಕಟಣೆ: ')}{newsDateTime(story,kn)} · {minutes} {t('min read','ನಿಮಿಷದ ಓದು')}</small></div></div>
+   <figure><img src={photo(story)} alt={caption||text('title')}/>{caption&&<figcaption>{caption}</figcaption>}</figure>
+   <NewsShare story={story} kn={kn}/>
+   <StoryBody text={body}/>
+   <a className="news-tip" href="https://wa.me/917406401473" target="_blank" rel="noopener noreferrer"><MessageCircle size={26}/><span><b>{t('Have a story for us?','ನಿಮ್ಮ ಊರಿನ ಸುದ್ದಿ ಇದೆಯೇ?')}</b><small>{t('Send news, photos and videos from your area on WhatsApp.','ನಿಮ್ಮ ಊರಿನ ಸುದ್ದಿ, ಫೋಟೋ ಮತ್ತು ವಿಡಿಯೋಗಳನ್ನು ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ.')}</small></span><ArrowUpRight size={20}/></a>
+   {bio&&<aside className="news-author">{initial}<div><h2>{author}</h2><p>{bio}</p></div></aside>}
+  </article>
+  :<div className="news-missing"><h1>{error?t('Story could not be loaded','ಸುದ್ದಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ'):t('Story unavailable','ಸುದ್ದಿ ಲಭ್ಯವಿಲ್ಲ')}</h1><p>{error?t('Please refresh and try again.','ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'):t('This story may have been removed or its link has changed.','ಈ ಸುದ್ದಿಯನ್ನು ತೆಗೆದುಹಾಕಿರಬಹುದು ಅಥವಾ ಲಿಂಕ್ ಬದಲಾಗಿರಬಹುದು.')}</p></div>}
+  {!!more.length&&<div className="news-more"><h2>{t('More news','ಇನ್ನಷ್ಟು ಸುದ್ದಿಗಳು')}</h2>{more.map(row=><a key={row.id} href={newsHref(row)}><img src={photo(row)} alt="" loading="lazy"/><div><span className="news-place">{newsText(row,'category_label',kn)||t('News','ಸುದ್ದಿ')}</span><h3>{newsText(row,'title',kn)}</h3><small>{newsDate(row,kn)}</small></div></a>)}<a className="news-more-all" href="/news/">{t('View all news','ಎಲ್ಲ ಸುದ್ದಿಗಳನ್ನು ನೋಡಿ')}<ArrowUpRight size={16}/></a></div>}
+ </div></section></PublicShell>;
 }

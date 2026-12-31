@@ -18,7 +18,10 @@ async function test(legacy){
  grant select,insert,update,delete on storage.objects to anon,authenticated;`);
  if(legacy){await db.exec(await read('schema.sql'));await db.exec(await read('seed.sql'));}
  for(let i=0;i<2;i++){await db.exec(await read('admin-all-in-one.sql'));}
+ // An existing news table without the newer columns must be upgraded in place.
+ await db.exec('alter table public.news drop column author_en,drop column caption_kn');
  await db.exec(await read('add-news.sql'));await db.exec(await read('add-news.sql'));
+ assert.equal((await db.query("select column_name from information_schema.columns where table_name='news' and column_name in ('author_en','author_kn','author_bio_en','author_bio_kn','caption_en','caption_kn')")).rows.length,6);
  const row=await db.query("select public,file_size_limit,allowed_mime_types from storage.buckets where id='site-media'");
  assert.equal(row.rows[0].public,true);assert.equal(Number(row.rows[0].file_size_limit),5242880);assert(!row.rows[0].allowed_mime_types.includes('image/svg+xml'));
  await db.exec("insert into public.gallery(title_en,title_kn,image_url,is_published) values('Draft','Draft','/draft.jpg',false),('Public','Public','/public.jpg',true)");
